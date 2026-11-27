@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --bw-bg: #F5F8F6;
+    --bw-surface: #FFFFFF;
+    --bw-primary: #164E3B;
+    --bw-secondary: #B9E4CD;
+    --bw-accent: #72B7D9;
+    --bw-warning: #F4B942;
+    --bw-danger: #E76F51;
+    --bw-text: #202B27;
+    --bw-muted: #5A6B64;
+    --bw-border: rgba(22, 78, 59, 0.11);
+  }
+
+  html {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--bw-text);
+    background-color: var(--bw-bg);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-data {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(22, 78, 59, 0.1);
+  box-shadow: 0 4px 20px -4px rgba(22, 78, 59, 0.06);
+}
+
+.surface-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(22, 78, 59, 0.1);
+  box-shadow: 0 2px 12px -3px rgba(22, 78, 59, 0.05);
+}
+
+/* Leaflet map container z-index containment inside dashboard */
+.leaflet-container {
+  font-family: 'DM Sans', sans-serif;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,342 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private household air quality profile and preferences owned by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "area": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "pinCode": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "countryCode": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lon": {
+          "type": "number"
+        },
+        "familyCount": {
+          "type": "integer"
+        },
+        "hasChildren": {
+          "type": "boolean"
+        },
+        "hasElderly": {
+          "type": "boolean"
+        },
+        "hasOutdoorWorkers": {
+          "type": "boolean"
+        },
+        "hasPets": {
+          "type": "boolean"
+        },
+        "lifestyle": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "primaryTransport": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "homeType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "hasVentilation": {
+          "type": "boolean"
+        },
+        "hasAirPurifier": {
+          "type": "boolean"
+        },
+        "hasIndoorPlants": {
+          "type": "boolean"
+        },
+        "preferences": {
+          "type": "array",
+          "description": "Up to 10 environmental priorities"
+        },
+        "alertThreshold": {
+          "type": "integer"
+        },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "city", "familyCount", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "DailyRoutine": {
+      "title": "DailyRoutine",
+      "description": "Personalized low-emission daily schedule generated for a household.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "aqiAtGeneration": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "description": "Up to 25 scheduled routine items"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "dateKey", "items", "createdAt", "updatedAt"]
+    },
+    "IndoorProgress": {
+      "title": "IndoorProgress",
+      "description": "User indoor air quality lab checklist and purifier sizing state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completedActionIds": {
+          "type": "array",
+          "description": "Up to 40 completed action IDs"
+        },
+        "roomSizeSqFt": {
+          "type": "number"
+        },
+        "filterLastChanged": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "completedActionIds", "updatedAt"]
+    },
+    "ImpactLog": {
+      "title": "ImpactLog",
+      "description": "Transparently calculated sustainability or low-emission journey log.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actionType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "distanceKm": {
+          "type": "number"
+        },
+        "baselineMode": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "chosenMode": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "emissionFactorUsed": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "co2AvoidedKg": {
+          "type": "number"
+        },
+        "pollutantsAvoidedG": {
+          "type": "number"
+        },
+        "calculationMethod": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "isEstimated": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "actionType", "category", "title", "co2AvoidedKg", "isEstimated", "createdAt"]
+    },
+    "CommunityProfile": {
+      "title": "CommunityProfile",
+      "description": "Public non-PII community leaderboard & challenge recognition profile.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "badge": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "sustainableActions": {
+          "type": "integer"
+        },
+        "lowEmissionJourneys": {
+          "type": "integer"
+        },
+        "co2AvoidedKg": {
+          "type": "number"
+        },
+        "joinedChallenges": {
+          "type": "array",
+          "description": "Up to 20 joined challenge IDs"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "displayName", "city", "badge", "sustainableActions", "lowEmissionJourneys", "co2AvoidedKg", "updatedAt"]
+    },
+    "CommunityReport": {
+      "title": "CommunityReport",
+      "description": "Civic environmental observation submitted by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60,
+          "enum": ["garbage_burning", "vehicle_idling", "visible_smoke", "construction_dust", "industrial_smoke", "road_dust"]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "area": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "photoDataUrl": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "reportedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "authorName", "category", "description", "city", "reportedAt", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user household air quality profile and preferences."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "#/entities/DailyRoutine" },
+      "description": "User's personalized daily routines."
+    },
+    "/users/{userId}/indoorLogs/{logId}": {
+      "schema": { "$ref": "#/entities/IndoorProgress" },
+      "description": "User's indoor air quality checklist and filter state."
+    },
+    "/users/{userId}/impactLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ImpactLog" },
+      "description": "User's logged environmental impact actions."
+    },
+    "/communityProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/CommunityProfile" },
+      "description": "Public non-PII community leaderboard participation."
+    },
+    "/communityReports/{reportId}": {
+      "schema": { "$ref": "#/entities/CommunityReport" },
+      "description": "Public community air pollution observations."
+    }
+  }
+}

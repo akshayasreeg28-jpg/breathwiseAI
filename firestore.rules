@@ -1,0 +1,275 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Startup connection check document (public read-only health check)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['userId', 'city', 'familyCount', 'onboardingCompleted', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'email', 'city', 'area', 'pinCode', 'countryCode',
+          'lat', 'lon', 'familyCount', 'hasChildren', 'hasElderly', 'hasOutdoorWorkers',
+          'hasPets', 'lifestyle', 'primaryTransport', 'homeType', 'hasVentilation',
+          'hasAirPurifier', 'hasIndoorPlants', 'preferences', 'alertThreshold',
+          'onboardingCompleted', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == uid && isValidId(data.userId)
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 100
+        && data.familyCount is int && data.familyCount >= 1 && data.familyCount <= 30
+        && data.onboardingCompleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('area' in data) || (data.area is string && data.area.size() <= 120))
+        && (!('pinCode' in data) || (data.pinCode is string && data.pinCode.size() <= 20))
+        && (!('countryCode' in data) || (data.countryCode is string && data.countryCode.size() <= 10))
+        && (!('lat' in data) || data.lat is number)
+        && (!('lon' in data) || data.lon is number)
+        && (!('hasChildren' in data) || data.hasChildren is bool)
+        && (!('hasElderly' in data) || data.hasElderly is bool)
+        && (!('hasOutdoorWorkers' in data) || data.hasOutdoorWorkers is bool)
+        && (!('hasPets' in data) || data.hasPets is bool)
+        && (!('lifestyle' in data) || (data.lifestyle is string && data.lifestyle.size() <= 60))
+        && (!('primaryTransport' in data) || (data.primaryTransport is string && data.primaryTransport.size() <= 60))
+        && (!('homeType' in data) || (data.homeType is string && data.homeType.size() <= 60))
+        && (!('hasVentilation' in data) || data.hasVentilation is bool)
+        && (!('hasAirPurifier' in data) || data.hasAirPurifier is bool)
+        && (!('hasIndoorPlants' in data) || data.hasIndoorPlants is bool)
+        && (!('alertThreshold' in data) || (data.alertThreshold is int && data.alertThreshold >= 25 && data.alertThreshold <= 500))
+        && (!('preferences' in data) || (
+          data.preferences is list
+          && data.preferences.size() <= 10
+          && (data.preferences.size() == 0 || data.preferences[0] is string)
+        ));
+    }
+
+    // Validation Blueprint: DailyRoutine
+    function isValidDailyRoutine(data, uid) {
+      return data.keys().hasAll(['userId', 'dateKey', 'items', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'dateKey', 'city', 'aqiAtGeneration', 'items', 'createdAt', 'updatedAt'])
+        && data.userId is string && data.userId == uid && isValidId(data.userId)
+        && data.dateKey is string && data.dateKey.size() >= 4 && data.dateKey.size() <= 20
+        && (!('city' in data) || (data.city is string && data.city.size() <= 100))
+        && (!('aqiAtGeneration' in data) || (data.aqiAtGeneration is int && data.aqiAtGeneration >= 0 && data.aqiAtGeneration <= 1000))
+        && data.items is list && data.items.size() <= 25
+        && (data.items.size() == 0 || data.items[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: IndoorProgress
+    function isValidIndoorProgress(data, uid) {
+      return data.keys().hasAll(['userId', 'completedActionIds', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'completedActionIds', 'roomSizeSqFt', 'filterLastChanged', 'updatedAt'])
+        && data.userId is string && data.userId == uid && isValidId(data.userId)
+        && data.completedActionIds is list && data.completedActionIds.size() <= 40
+        && (data.completedActionIds.size() == 0 || data.completedActionIds[0] is string)
+        && (!('roomSizeSqFt' in data) || (data.roomSizeSqFt is number && data.roomSizeSqFt >= 10 && data.roomSizeSqFt <= 10000))
+        && (!('filterLastChanged' in data) || (data.filterLastChanged is string && data.filterLastChanged.size() <= 30))
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ImpactLog
+    function isValidImpactLog(data, uid) {
+      return data.keys().hasAll(['userId', 'actionType', 'category', 'title', 'co2AvoidedKg', 'isEstimated', 'createdAt'])
+        && data.keys().hasOnly([
+          'userId', 'actionType', 'category', 'title', 'distanceKm',
+          'baselineMode', 'chosenMode', 'emissionFactorUsed', 'co2AvoidedKg',
+          'pollutantsAvoidedG', 'calculationMethod', 'isEstimated', 'createdAt'
+        ])
+        && data.userId is string && data.userId == uid && isValidId(data.userId)
+        && data.actionType is string && data.actionType.size() >= 1 && data.actionType.size() <= 80
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.co2AvoidedKg is number && data.co2AvoidedKg >= 0 && data.co2AvoidedKg <= 10000
+        && data.isEstimated is bool
+        && data.createdAt is timestamp
+        && (!('distanceKm' in data) || (data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 5000))
+        && (!('baselineMode' in data) || (data.baselineMode is string && data.baselineMode.size() <= 60))
+        && (!('chosenMode' in data) || (data.chosenMode is string && data.chosenMode.size() <= 60))
+        && (!('emissionFactorUsed' in data) || (data.emissionFactorUsed is string && data.emissionFactorUsed.size() <= 160))
+        && (!('pollutantsAvoidedG' in data) || (data.pollutantsAvoidedG is number && data.pollutantsAvoidedG >= 0 && data.pollutantsAvoidedG <= 100000))
+        && (!('calculationMethod' in data) || (data.calculationMethod is string && data.calculationMethod.size() <= 240));
+    }
+
+    // Validation Blueprint: CommunityProfile (non-PII)
+    function isValidCommunityProfile(data, uid) {
+      return data.keys().hasAll(['userId', 'displayName', 'city', 'badge', 'sustainableActions', 'lowEmissionJourneys', 'co2AvoidedKg', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'city', 'badge', 'sustainableActions', 'lowEmissionJourneys', 'co2AvoidedKg', 'joinedChallenges', 'updatedAt'])
+        && data.userId is string && data.userId == uid && isValidId(data.userId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 100
+        && data.badge is string && data.badge.size() >= 1 && data.badge.size() <= 60
+        && data.sustainableActions is int && data.sustainableActions >= 0 && data.sustainableActions <= 100000
+        && data.lowEmissionJourneys is int && data.lowEmissionJourneys >= 0 && data.lowEmissionJourneys <= 100000
+        && data.co2AvoidedKg is number && data.co2AvoidedKg >= 0 && data.co2AvoidedKg <= 1000000
+        && (!('joinedChallenges' in data) || (
+          data.joinedChallenges is list
+          && data.joinedChallenges.size() <= 20
+          && (data.joinedChallenges.size() == 0 || data.joinedChallenges[0] is string)
+        ))
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: CommunityReport
+    function isValidCommunityReport(data, uid) {
+      return data.keys().hasAll(['userId', 'authorName', 'category', 'description', 'city', 'reportedAt', 'createdAt'])
+        && data.keys().hasOnly([
+          'userId', 'authorName', 'category', 'description', 'city',
+          'area', 'latitude', 'longitude', 'photoDataUrl', 'reportedAt', 'createdAt'
+        ])
+        && data.userId is string && data.userId == uid && isValidId(data.userId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.category in ['garbage_burning', 'vehicle_idling', 'visible_smoke', 'construction_dust', 'industrial_smoke', 'road_dust']
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 500
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 100
+        && data.reportedAt is string && data.reportedAt.size() >= 4 && data.reportedAt.size() <= 40
+        && data.createdAt is timestamp
+        && (!('area' in data) || (data.area is string && data.area.size() <= 120))
+        && (!('latitude' in data) || data.latitude is number)
+        && (!('longitude' in data) || data.longitude is number)
+        && (!('photoDataUrl' in data) || (data.photoDataUrl is string && data.photoDataUrl.size() <= 250000));
+    }
+
+    // Users collection (PII strictly owner-only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'city', 'area', 'pinCode', 'countryCode',
+          'lat', 'lon', 'familyCount', 'hasChildren', 'hasElderly', 'hasOutdoorWorkers',
+          'hasPets', 'lifestyle', 'primaryTransport', 'homeType', 'hasVentilation',
+          'hasAirPurifier', 'hasIndoorPlants', 'preferences', 'alertThreshold',
+          'onboardingCompleted', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Subcollection: Daily Routines (Master Gate verifies parent exists)
+      match /routines/{routineId} {
+        allow get: if isValidId(userId) && isValidId(routineId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(routineId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidDailyRoutine(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(routineId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidDailyRoutine(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['items', 'city', 'aqiAtGeneration', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(routineId) && isOwner(userId);
+      }
+
+      // Subcollection: Indoor Logs
+      match /indoorLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidIndoorProgress(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidIndoorProgress(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completedActionIds', 'roomSizeSqFt', 'filterLastChanged', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+
+      // Subcollection: Impact Logs
+      match /impactLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidImpactLog(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+    }
+
+    // Community Profiles (non-PII leaderboard)
+    match /communityProfiles/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.co2AvoidedKg >= 0;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidCommunityProfile(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidCommunityProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'city', 'badge', 'sustainableActions', 'lowEmissionJourneys',
+          'co2AvoidedKg', 'joinedChallenges', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Community Reports (civic air pollution observations)
+    match /communityReports/{reportId} {
+      allow get: if isValidId(reportId);
+      allow list: if resource.data.category in ['garbage_burning', 'vehicle_idling', 'visible_smoke', 'construction_dust', 'industrial_smoke', 'road_dust'];
+      allow create: if isValidId(reportId)
+        && isVerified()
+        && isValidCommunityReport(incoming(), request.auth.uid)
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(reportId) && isVerified() && existing().userId == request.auth.uid;
+    }
+  }
+}

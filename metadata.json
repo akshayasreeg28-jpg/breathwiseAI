@@ -1,0 +1,6 @@
+{
+  "name": "BreatheWise AI",
+  "description": "Intelligent Air Quality & Sustainable Living Assistant — understand your air, protect your family, and make every breath count.",
+  "requestFramePermissions": ["geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
